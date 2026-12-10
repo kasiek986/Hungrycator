@@ -566,6 +566,80 @@
   background: var(--tone-bg);
 }
 
+/* ---------- Lista zakupów (S-04) {---------- */
+
+.shopping-list {
+  margin: 12px 0 0;
+  padding: 8px 18px;
+  list-style: none;
+}
+
+.shopping-list__clear {
+  margin-left: auto;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.shopping-list__clear:disabled {
+  opacity: 0.6;
+}
+
+.shopping-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.shopping-item:first-child {
+  border-top: none;
+}
+
+.shopping-item__toggle {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: transparent;
+}
+
+.shopping-item__toggle[aria-pressed="true"] {
+  border-color: var(--green-700);
+  background: var(--green-700);
+  color: #fff;
+}
+
+.shopping-item__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.shopping-item__name {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.shopping-item__amount {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.shopping-item--bought .shopping-item__name {
+  color: var(--ink-faint);
+  text-decoration: line-through;
+}
+
 .vote-option__icon {
   color: var(--tone);
   display: grid;

@@ -3,12 +3,14 @@ import type { NextFunction, Request, Response } from "express";
 import { ApiError } from "./errors.js";
 import type { FridgeStore } from "./store/fridgeStore.js";
 import type { MealPlanStore } from "./store/mealPlanStore.js";
+import type { ShoppingListStore } from "./store/shoppingListStore.js";
 import {
   parseDate,
   parseMealType,
   parseNewFridgeItem,
   parseNewProposal,
   parseQuantityChange,
+  parseShoppingItemBought,
   parseVoteValue,
 } from "./validation.js";
 
@@ -30,6 +32,7 @@ function requireMemberId(store: MealPlanStore, req: Request): string {
 export function createApp(
   store: MealPlanStore,
   fridge: FridgeStore,
+  shoppingList: ShoppingListStore,
 ): express.Express {
   const app = express();
   app.use(express.json());
@@ -102,6 +105,39 @@ export function createApp(
     } else {
       res.status(204).end(); // ilość spadła do zera – produkt usunięty
     }
+  });
+
+  // S-04: wspólna lista zakupów
+
+  app.get("/api/shopping-list", (req, res) => {
+    requireMemberId(store, req);
+    res.json(shoppingList.list());
+  });
+
+  app.post("/api/shopping-list/recipes/:recipeId/missing", (req, res) => {
+    const memberId = requireMemberId(store, req);
+    const items = shoppingList.addMissingFromRecipe(
+      req.params.recipeId,
+      memberId,
+    );
+    res.status(201).json(items);
+  });
+
+  app.delete("/api/shopping-list/bought", (req, res) => {
+    requireMemberId(store, req);
+    shoppingList.clearBought();
+    res.status(204).end();
+  });
+
+  app.patch("/api/shopping-list/:id", (req, res) => {
+    const memberId = requireMemberId(store, req);
+    res.json(
+      shoppingList.setBought(
+        req.params.id,
+        memberId,
+        parseShoppingItemBought(req.body),
+      ),
+    );
   });
 
   app.use("/api", (_req, res) => {

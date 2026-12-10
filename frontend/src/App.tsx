@@ -5,6 +5,7 @@ import { MemberSwitcher } from "./components/MemberSwitcher";
 import { FridgeScreen } from "./screens/FridgeScreen";
 import { MealsScreen } from "./screens/MealsScreen";
 import { PlaceholderScreen } from "./screens/PlaceholderScreen";
+import { ShoppingListScreen } from "./screens/ShoppingListScreen";
 import type { Household, Recipe } from "./types";
 import "./App.css";
 
@@ -12,11 +13,10 @@ const DEFAULT_MEMBER_ID = "ania";
 const MEMBER_PARAM = "jako";
 
 const PLACEHOLDERS: Record<
-  Exclude<TabId, "meals" | "fridge">,
+  Exclude<TabId, "meals" | "fridge" | "shopping">,
   [string, string]
 > = {
   home: ["Cześć!", "S-01"],
-  shopping: ["Lista zakupów", "S-04"],
   profile: ["Gospodarstwo", "S-05"],
 };
 
@@ -108,7 +108,10 @@ function App() {
         />
       )}
       {tab === "fridge" && <FridgeScreen key={memberId} memberId={memberId} />}
-      {tab !== "meals" && tab !== "fridge" && (
+      {tab === "shopping" && (
+        <ShoppingListScreen key={memberId} memberId={memberId} />
+      )}
+      {tab !== "meals" && tab !== "fridge" && tab !== "shopping" && (
         <PlaceholderScreen
           title={PLACEHOLDERS[tab][0]}
           story={PLACEHOLDERS[tab][1]}

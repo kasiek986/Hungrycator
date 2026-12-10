@@ -10,8 +10,10 @@ interface ProposalCardProps {
   currentMemberId: string;
   pendingVote: VoteValue | null;
   isNew: boolean;
+  shoppingBusy: boolean;
   onVote: (value: VoteValue) => void;
   onWithdraw: () => void;
+  onAddMissing: (recipeId: string) => void;
 }
 
 export function ProposalCard({
@@ -20,8 +22,10 @@ export function ProposalCard({
   currentMemberId,
   pendingVote,
   isNew,
+  shoppingBusy,
   onVote,
   onWithdraw,
+  onAddMissing,
 }: ProposalCardProps) {
   const author = memberById(members, proposal.proposedBy);
   const isMine = proposal.proposedBy === currentMemberId;
@@ -30,6 +34,8 @@ export function ProposalCard({
     : `Propozycja ${author?.firstNameGenitive ?? "domownika"}!`;
   const { recipe } = proposal;
   const owned = recipe?.ingredients.filter((item) => item.inFridge).length ?? 0;
+  const missingCount =
+    recipe?.ingredients.filter((item) => !item.inFridge).length ?? 0;
 
   return (
     <article
@@ -98,6 +104,18 @@ export function ProposalCard({
               </li>
             ))}
           </ul>
+          {missingCount > 0 && (
+            <button
+              type="button"
+              className="button-primary"
+              disabled={shoppingBusy}
+              onClick={() => onAddMissing(recipe.id)}
+            >
+              {shoppingBusy
+                ? "Dodaję do zakupów…"
+                : "Dodaj brakujące do zakupów"}
+            </button>
+          )}
         </section>
       )}
 

@@ -53,6 +53,9 @@ export function MealsScreen({
   );
   const [highlightId, setHighlightId] = useState<string | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
+  const [shoppingBusyRecipeId, setShoppingBusyRecipeId] = useState<
+    string | null
+  >(null);
 
   const showToast = useCallback((tone: Toast["tone"], text: string) => {
     setToast({ id: Date.now(), tone, text });
@@ -130,6 +133,28 @@ export function MealsScreen({
     }
   };
 
+  const addMissingToShoppingList = async (recipeId: string) => {
+    setShoppingBusyRecipeId(recipeId);
+    try {
+      const added = await api.addMissingToShoppingList(memberId, recipeId);
+      showToast(
+        "success",
+        added.length > 0
+          ? `Dodano brakujące składniki do wspólnej listy zakupów (${added.length}).`
+          : "Brak nowych składników do dodania do zakupów.",
+      );
+    } catch (requestError) {
+      showToast(
+        "error",
+        requestError instanceof Error
+          ? requestError.message
+          : "Nie udało się dodać składników do zakupów.",
+      );
+    } finally {
+      setShoppingBusyRecipeId(null);
+    }
+  };
+
   const [leading, ...others] = proposals;
 
   const renderCard = (proposal: (typeof proposals)[number]) => (
@@ -140,8 +165,10 @@ export function MealsScreen({
       currentMemberId={memberId}
       pendingVote={pendingVotes[proposal.id] ?? null}
       isNew={proposal.id === highlightId}
+      shoppingBusy={shoppingBusyRecipeId === proposal.recipe?.id}
       onVote={(value) => void vote(proposal.id, value)}
       onWithdraw={() => void withdraw(proposal.id, proposal.name)}
+      onAddMissing={(recipeId) => void addMissingToShoppingList(recipeId)}
     />
   );
 

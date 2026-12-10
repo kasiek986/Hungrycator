@@ -2,6 +2,7 @@ import { createApp } from "./app.js";
 import { HOUSEHOLD_ID, openDatabase } from "./db/database.js";
 import { FridgeStore } from "./store/fridgeStore.js";
 import { MealPlanStore } from "./store/mealPlanStore.js";
+import { ShoppingListStore } from "./store/shoppingListStore.js";
 
 const PORT = 3000;
 
@@ -13,7 +14,8 @@ const db = openDatabase();
 // i przepisy, które sprawdzają dostępne składniki (S-02).
 const fridge = new FridgeStore(db, HOUSEHOLD_ID);
 const store = new MealPlanStore({ db, householdId: HOUSEHOLD_ID, fridge });
+const shoppingList = new ShoppingListStore(db, HOUSEHOLD_ID, fridge);
 
-createApp(store, fridge).listen(PORT, () => {
+createApp(store, fridge, shoppingList).listen(PORT, () => {
   console.log(`Serwer działa na http://localhost:${PORT}`);
 });

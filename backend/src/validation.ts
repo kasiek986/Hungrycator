@@ -147,3 +147,11 @@ export function parseQuantityChange(body: unknown): number {
   }
   return change;
 }
+
+export function parseShoppingItemBought(body: unknown): boolean {
+  const isBought = isRecord(body) ? body.isBought : undefined;
+  if (typeof isBought !== "boolean") {
+    throw new ApiError(400, "Status zakupu musi mieć wartość true lub false.");
+  }
+  return isBought;
+}

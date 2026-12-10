@@ -67,12 +67,7 @@ export type NewProposal =
   | { date: string; mealType: MealType; name: string };
 
 export type ProductCategory =
-  | "vegetables"
-  | "fruit"
-  | "dairy"
-  | "meat"
-  | "bakery"
-  | "other";
+  "vegetables" | "fruit" | "dairy" | "meat" | "bakery" | "other";
 
 export type Unit = "szt." | "opak." | "g" | "kg" | "ml" | "l";
 
@@ -95,3 +90,12 @@ export interface FridgeItem {
 }
 
 export type NewFridgeItem = Omit<FridgeItem, "id" | "daysLeft" | "eatFirst">;
+
+export interface ShoppingListItem {
+  id: string;
+  name: string;
+  quantity: number | null;
+  unit: string | null;
+  isBought: boolean;
+  sourceRecipeId: string | null;
+}

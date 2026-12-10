@@ -6,6 +6,7 @@ import { createApp } from "./app.js";
 import { HOUSEHOLD_ID, openDatabase } from "./db/database.js";
 import { FridgeStore } from "./store/fridgeStore.js";
 import { MealPlanStore } from "./store/mealPlanStore.js";
+import { ShoppingListStore } from "./store/shoppingListStore.js";
 import type { ProposalView } from "./types.js";
 
 const TODAY = "2026-10-27";
@@ -43,7 +44,8 @@ before(async () => {
   const db = openDatabase(":memory:");
   const fridge = new FridgeStore(db, HOUSEHOLD_ID);
   const store = new MealPlanStore({ db, householdId: HOUSEHOLD_ID, fridge });
-  server = createApp(store, fridge).listen(0);
+  const shoppingList = new ShoppingListStore(db, HOUSEHOLD_ID, fridge);
+  server = createApp(store, fridge, shoppingList).listen(0);
   await new Promise<void>((resolve) => server.once("listening", resolve));
   baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });

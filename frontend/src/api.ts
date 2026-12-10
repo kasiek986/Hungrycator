@@ -6,6 +6,7 @@ import type {
   NewProposal,
   Proposal,
   Recipe,
+  ShoppingListItem,
   VoteValue,
 } from "./types";
 
@@ -99,4 +100,28 @@ export const api = {
       method: "PATCH",
       body: JSON.stringify({ change }),
     }),
+
+  getShoppingList: (memberId: string) =>
+    request<ShoppingListItem[]>(memberId, "/shopping-list"),
+
+  addMissingToShoppingList: (memberId: string, recipeId: string) =>
+    request<ShoppingListItem[]>(
+      memberId,
+      `/shopping-list/recipes/${encodeURIComponent(recipeId)}/missing`,
+      { method: "POST" },
+    ),
+
+  setShoppingItemBought: (
+    memberId: string,
+    itemId: string,
+    isBought: boolean,
+  ) =>
+    request<ShoppingListItem>(
+      memberId,
+      `/shopping-list/${encodeURIComponent(itemId)}`,
+      { method: "PATCH", body: JSON.stringify({ isBought }) },
+    ),
+
+  clearBoughtShoppingItems: (memberId: string) =>
+    request<void>(memberId, "/shopping-list/bought", { method: "DELETE" }),
 };
