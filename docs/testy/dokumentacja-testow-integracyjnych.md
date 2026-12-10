@@ -195,29 +195,12 @@ Oprócz właściwych testów integracyjnych wykonano również dodatkowe kontrol
 | `npm run lint` | Sprawdzenie jakości i poprawności kodu za pomocą ESLint. | Bez błędów |
 | `npm run test:integration` | Uruchomienie testów integracyjnych Vitest. | 54/54 zaliczone |
 
-Testy Node.js stanowią osobny zestaw od testów integracyjnych Vitest i nie zostały doliczone do liczby 54 przypadków opisanych w niniejszej dokumentacji.
+Testy Node.js stanowią osobny zestaw od testów integracyjnych Vitest i nie zostały doliczone do liczby 54 przypadków opisanych w dokumentacji.
 
 ## 4. Dokumentacja fotograficzna
 
-W celu potwierdzenia przeprowadzenia testów przygotowano zrzuty ekranu przedstawiające wyniki poleceń uruchamianych w terminalu.
-
-W dokumentacji należy umieścić następujące zrzuty ekranu:
-
-1. **Rysunek 1. Wyniki testów integracyjnych Vitest**  
+1. Wyniki testów integracyjnych Vitest**  
    Zrzut ekranu przedstawiający wykonanie polecenia `npm run test:integration`, na którym widoczne są:
    - 8 zaliczonych plików testowych;
    - 54 zaliczone testy;
    - brak błędów.
-
-2. **Rysunek 2. Wyniki dodatkowych testów Node.js**  
-   Zrzut ekranu przedstawiający wykonanie polecenia `npm test`, na którym widoczne są:
-   - 19 zaliczonych testów;
-   - 0 testów niezaliczonych.
-
-3. **Rysunek 3. Wynik kompilacji projektu**  
-   Zrzut ekranu przedstawiający wykonanie polecenia `npm run build` i poprawne zakończenie kompilacji bez błędów.
-
-4. **Rysunek 4. Wynik analizy kodu**  
-   Zrzut ekranu przedstawiający wykonanie polecenia `npm run lint` i brak zgłoszonych błędów ESLint.
-
-<!-- Wstaw tutaj cztery zrzuty ekranu z terminala. -->
