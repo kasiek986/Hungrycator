@@ -2,11 +2,11 @@
 
 Projekt: Hungrycator  
 Autor: Antonina Bober  
-Data testów: ...
+Data testów: 11.12.2026
 
 ## 1. Testy wydajnościowe (k6)
 
-Narzędzie: k6 (wersja ...), plik `tests/performance/load-test.js`.  
+Narzędzie: k6 (wersja 2.4.0), plik `tests/performance/load-test.js`.  
 Backend uruchomiony lokalnie (`npm --prefix backend run dev`), k6 na tym samym komputerze.
 
 Scenariusz: każdy wirtualny użytkownik w pętli pobiera listę produktów (`GET /api/fridge`), pobiera propozycje na dzisiejszą kolację (`GET /api/proposals`) i czeka 1 s. Jeden test trwa 30 s.
@@ -23,21 +23,22 @@ Próg 2000 ms wynika z wymagania NFR-01.
 
 ### 1.2. Wyniki
 
-| ID  | Żądania | Żądania/s | Średni czas |    p95 | Maks. czas | Błędy | Wynik |
-| --- | ------: | --------: | ----------: | -----: | ---------: | ----: | ----- |
-| P-1 |     ... |       ... |      ... ms | ... ms |     ... ms | ... % | ...   |
-| P-2 |     ... |       ... |      ... ms | ... ms |     ... ms | ... % | ...   |
-| P-3 |     ... |       ... |      ... ms | ... ms |     ... ms | ... % | ...   |
+| ID                | Żądania | Żądania/s | Średni czas |      p95 | Maks. czas |  Błędy | Wynik        |
+| ----------------- | ------: | --------: | ----------: | -------: | ---------: | -----: | ------------ |
+| P-1               |     600 |      19,8 |     3,89 ms | 10,58 ms |   26,68 ms | 0,00 % | zaliczony    |
+| P-2               |    6000 |     196,9 |     5,67 ms | 27,81 ms |  112,34 ms | 0,00 % | zaliczony    |
+| P-3               |   29820 |     961,9 |    10,54 ms |  37,3 ms |  582,68 ms | 1,54 % | niezaliczony |
+| P-3 (powtórzenie) |   29896 |     964,2 |     9,82 ms | 35,44 ms |  490,24 ms | 1,53 % | niezaliczony |
 
 Wynik: zaliczony, jeśli oba progi (thresholds) w k6 są spełnione.
 
 ### 1.3. Analiza
 
-- Liczba żądań na sekundę: ok. ... (10 użytkowników), ... (100), ... (500).
-- Czas p95: ... ms (10 użytkowników), ... ms (100), ... ms (500).
-- Błędy: ...
-- Kryteria spełnione w ... z 3 przypadków.
-- Wniosek: ...
+- Liczba żądań na sekundę: ok. 19,8 (10 użytkowników), 196,9 (100), 961,9 (500).
+- Czas p95: 10,58 ms (10 użytkowników), 27,81 ms (100), 37,3 ms (500).
+- Błędy: brak przy 10 i 100 użytkownikach. Przy 500 użytkownikach nie udało się 461 z 29820 żądań (1,54%) – wszystkie w pierwszej sekundzie testu, gdy 500 użytkowników łączyło się z serwerem w tej samej chwili (błąd "connection refused"). Później wszystkie odpowiedzi miały kod 200. Powtórzenie testu P-3 dało prawie ten sam wynik (459 z 29896 żądań, 1,53%, znowu tylko w pierwszej sekundzie), więc błąd się powtarza.
+- Kryteria spełnione w 2 z 3 przypadków.
+- Wniosek: aplikacja spełnia wymaganie NFR-01 z dużym zapasem – nawet przy 500 użytkownikach 95% odpowiedzi przyszło w czasie poniżej 38 ms (limit 2000 ms). Czas odpowiedzi rośnie razem z liczbą żądań, ale pozostaje krótki. Problemem jest tylko nagły start bardzo wielu połączeń naraz (BŁ-2).
 
 ## 2. Testy UAT (Playwright)
 
@@ -72,14 +73,15 @@ Wynik: zaliczony
 
 ## 3. Wykryte błędy
 
-| ID   | Gdzie         | Oczekiwany wynik                 | Rzeczywisty wynik                                                                                | Priorytet |
-| ---- | ------------- | -------------------------------- | ------------------------------------------------------------------------------------------------ | --------- |
-| BŁ-1 | zakładka Home | tekst zgodny ze stanem aplikacji | "Ten ekran jest w przygotowaniu. Zostanie zrealizowany w historii S-01...", a lodówka już działa | niski     |
+| ID   | Gdzie                       | Oczekiwany wynik                 | Rzeczywisty wynik                                                                                                                                                | Priorytet |
+| ---- | --------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| BŁ-1 | zakładka Home               | tekst zgodny ze stanem aplikacji | "Ten ekran jest w przygotowaniu. Zostanie zrealizowany w historii S-01...", a lodówka już działa                                                                 | niski     |
+| BŁ-2 | test P-3 (500 użytkowników) | mniej niż 1% nieudanych żądań    | 1,54% nieudanych (461 z 29820), w powtórzeniu 1,53% (459 z 29896), błąd "connection refused" w pierwszej sekundzie testu, potem wszystkie odpowiedzi z kodem 200 | niski     |
 
-Testy automatyczne nie wykryły innych błędów.
+Testy UAT nie wykryły błędów.
 
 ## 4. Podsumowanie
 
-- Testy wydajnościowe: kryteria spełnione w ... z 3 przypadków.
+- Testy wydajnościowe: kryteria spełnione w 2 z 3 przypadków (P-3 niezaliczony dwa razy przez ok. 1,5% błędów na początku testu).
 - Testy UAT: 2 z 2 scenariuszy zaliczone.
-- Wykryte błędy: 1 (niski priorytet).
+- Wykryte błędy: 2 (oba o niskim priorytecie).
