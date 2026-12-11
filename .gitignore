@@ -22,6 +22,10 @@ coverage/
 frontend/coverage/
 backend/coverage/
 
+# Playwright – wyniki testów UAT tworzone przy każdym uruchomieniu
+playwright-report/
+test-results/
+
 # Logs
 npm-debug.log*
 yarn-debug.log*
