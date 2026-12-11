@@ -1,4 +1,3 @@
-
 import { describe, test, expect } from "vitest";
 import request from "supertest";
 
@@ -6,6 +5,7 @@ import { createApp } from "./app.js";
 import { HOUSEHOLD_ID, openDatabase } from "./db/database.js";
 import { FridgeStore } from "./store/fridgeStore.js";
 import { MealPlanStore } from "./store/mealPlanStore.js";
+import { ShoppingListStore } from "./store/shoppingListStore.js";
 
 const db = openDatabase(":memory:");
 
@@ -17,7 +17,8 @@ const store = new MealPlanStore({
     fridge,
 });
 
-const app = createApp(store, fridge);
+const shoppingList = new ShoppingListStore(db, HOUSEHOLD_ID, fridge);
+const app = createApp(store, fridge, shoppingList);
 
 // Funkcja pomocnicza dodająca produkt do lodówki.
 let productCounter = 0;
@@ -215,6 +216,7 @@ describe("PATCH /api/fridge/:id", () => {
         expect(response.status).toBe(403);
     });
 });
+
 describe("POST /api/fridge - walidacja danych", () => {
     test("odrzuca produkt z pustą nazwą", async () => {
         const response = await request(app)
