@@ -1,101 +1,85 @@
-# Raport z testów – Osoba 3 (testy wydajnościowe i UAT)
+# Raport z testów (Osoba 3)
 
-**Projekt:** Hungrycator  
-**Autor:** Antonina Bober  
-**Data wykonania testów:** …
+Projekt: Hungrycator  
+Autor: Antonina Bober  
+Data testów: ...
 
 ## 1. Testy wydajnościowe (k6)
 
-### 1.1. Środowisko testowe
+Narzędzie: k6 (wersja ...), plik `tests/performance/load-test.js`.  
+Backend uruchomiony lokalnie (`npm --prefix backend run dev`), k6 na tym samym komputerze.
 
-- Narzędzie: k6 (wersja: …), skrypt `tests/performance/load-test.js`.
-- Testowany system: backend Hungrycatora uruchomiony lokalnie poleceniem `npm --prefix backend run dev` (adres `http://localhost:3000`).
-- k6 i backend działały na tym samym komputerze.
+Scenariusz: każdy wirtualny użytkownik w pętli pobiera listę produktów (`GET /api/fridge`), pobiera propozycje na dzisiejszą kolację (`GET /api/proposals`) i czeka 1 s. Jeden test trwa 30 s.
 
-### 1.2. Scenariusz obciążeniowy
+### 1.1. Przypadki testowe
 
-Każdy wirtualny użytkownik (VU) powtarza w pętli:
+| ID  | Użytkownicy | Żądania/s (ok.) | Polecenie                                         | Oczekiwany wynik          |
+| --- | ----------: | --------------: | ------------------------------------------------- | ------------------------- |
+| P-1 |          10 |              20 | `k6 run tests/performance/load-test.js`           | p95 < 2000 ms, błędy < 1% |
+| P-2 |         100 |             200 | `k6 run --vus 100 tests/performance/load-test.js` | p95 < 2000 ms, błędy < 1% |
+| P-3 |         500 |            1000 | `k6 run --vus 500 tests/performance/load-test.js` | p95 < 2000 ms, błędy < 1% |
 
-1. pobranie listy produktów z lodówki – `GET /api/fridge` (historia S-01),
-2. pobranie propozycji na dzisiejszą kolację – `GET /api/proposals` (historia S-02),
-3. 1 sekundę przerwy.
+Próg 2000 ms wynika z wymagania NFR-01.
 
-Jeden użytkownik wysyła więc ok. 2 żądania na sekundę. Jeden test trwa 30 s. Test uruchamiamy 3 razy z różną liczbą użytkowników, żeby sprawdzić zachowanie aplikacji przy różnej liczbie żądań.
+### 1.2. Wyniki
 
-### 1.3. Przypadki testowe
+| ID  | Żądania | Żądania/s | Średni czas |    p95 | Maks. czas | Błędy | Wynik |
+| --- | ------: | --------: | ----------: | -----: | ---------: | ----: | ----- |
+| P-1 |     ... |       ... |      ... ms | ... ms |     ... ms | ... % | ...   |
+| P-2 |     ... |       ... |      ... ms | ... ms |     ... ms | ... % | ...   |
+| P-3 |     ... |       ... |      ... ms | ... ms |     ... ms | ... % | ...   |
 
-| ID  | Liczba użytkowników | Żądania na sekundę (ok.) | Polecenie                                         | Oczekiwany wynik                                                   |
-| --- | ------------------: | -----------------------: | ------------------------------------------------- | ------------------------------------------------------------------ |
-| P-1 |                  10 |                       20 | `k6 run tests/performance/load-test.js`           | 95% odpowiedzi w czasie poniżej 2 s, mniej niż 1% nieudanych żądań |
-| P-2 |                 100 |                      200 | `k6 run --vus 100 tests/performance/load-test.js` | 95% odpowiedzi w czasie poniżej 2 s, mniej niż 1% nieudanych żądań |
-| P-3 |                 500 |                     1000 | `k6 run --vus 500 tests/performance/load-test.js` | 95% odpowiedzi w czasie poniżej 2 s, mniej niż 1% nieudanych żądań |
+Wynik: zaliczony, jeśli oba progi (thresholds) w k6 są spełnione.
 
-Kryterium 2 s pochodzi z wymagania NFR-01 (`.specify/spec.md`).
+### 1.3. Analiza
 
-### 1.4. Wyniki rzeczywiste
+- Liczba żądań na sekundę: ok. ... (10 użytkowników), ... (100), ... (500).
+- Czas p95: ... ms (10 użytkowników), ... ms (100), ... ms (500).
+- Błędy: ...
+- Kryteria spełnione w ... z 3 przypadków.
+- Wniosek: ...
 
-| ID  | Liczba żądań | Żądania na sekundę | Średni czas |  p95 | Maksymalny czas | Nieudane żądania | Wynik |
-| --- | -----------: | -----------------: | ----------: | ---: | --------------: | ---------------: | ----- |
-| P-1 |            … |                  … |        … ms | … ms |            … ms |              … % | …     |
-| P-2 |            … |                  … |        … ms | … ms |            … ms |              … % | …     |
-| P-3 |            … |                  … |        … ms | … ms |            … ms |              … % | …     |
+## 2. Testy UAT (Playwright)
 
-Wynik ✅ – oba progi (thresholds) w k6 mają znak ✓; wynik ❌ – któryś próg ma znak ✗.
+Narzędzie: Playwright (Chromium), plik `tests/uat/uat.spec.ts`, ustawienia `playwright.config.ts`.  
+Playwright sam uruchamia backend (baza w pamięci) i frontend. Uruchomienie: `npx playwright test`.
 
-### 1.5. Analiza wyników
+### 2.1. UAT-1: dodanie produktu do lodówki i zmiana ilości (S-01)
 
-- Przy 10 użytkownikach serwer obsługiwał ok. … żądań na sekundę, przy 100 – ok. …, a przy 500 – ok. … .
-- Czas p95 wyniósł … ms przy 10 użytkownikach, … ms przy 100 i … ms przy 500.
-- Nieudanych żądań było: … .
-- Kryteria zostały spełnione w … z 3 przypadków testowych.
-- Wniosek: …
+Warunek początkowy: w lodówce jest Mleko, 2 szt.
 
-## 2. Testy akceptacyjne użytkownika – UAT (Playwright)
+| Krok | Działanie                                    | Oczekiwany wynik                        | Rzeczywisty wynik      |
+| ---: | -------------------------------------------- | --------------------------------------- | ---------------------- |
+|    1 | otwarcie zakładki Lodówka                    | widać ekran "Moja lodówka"              | ekran się wyświetlił   |
+|    2 | dodanie: Pomidory, Warzywa, 4 szt., Do 3 dni | Pomidory w sekcji "Zjedz mnie najpierw" | Pomidory są w sekcji   |
+|    3 | kliknięcie "-" przy Mleko                    | Mleko: 1 szt.                           | Mleko: 1 szt.          |
+|    4 | kliknięcie kosza przy Mleko                  | Mleko znika z listy                     | Mleka nie ma na liście |
 
-### 2.1. Środowisko testowe
+Wynik: zaliczony
 
-- Narzędzie: Playwright, przeglądarka Chromium, testy w pliku `tests/uat/uat.spec.ts`, ustawienia w `playwright.config.ts`.
-- Playwright sam uruchamia backend (z pustą bazą w pamięci) i frontend, a potem klika w aplikację tak jak użytkownik.
-- Uruchomienie: `npx playwright test`; raport HTML ze zrzutami ekranu: `npx playwright show-report`.
+### 2.2. UAT-2: wspólny wybór kolacji (S-02)
 
-### 2.2. UAT-1: dodanie produktu do lodówki i zmiana ilości (historia S-01)
+Warunek początkowy: brak propozycji na dzisiejszą kolację, domownicy: Ania, Marek, Ola.
 
-**Cel:** sprawdzić, czy domownik może od początku do końca zarządzać produktami w lodówce: dodać produkt, zmienić ilość i usunąć produkt.  
-**Warunki początkowe:** w lodówce jest „Mleko” w ilości 2 szt. (dane startowe aplikacji).
+| Krok | Działanie                                      | Oczekiwany wynik                          | Rzeczywisty wynik     |
+| ---: | ---------------------------------------------- | ----------------------------------------- | --------------------- |
+|    1 | Ania otwiera Posiłki, zakładka Kolacja         | napis "Nikt jeszcze nic nie zaproponował" | napis jest widoczny   |
+|    2 | Ania proponuje przepis "Makaron ze szpinakiem" | karta propozycji z tym daniem             | karta się wyświetliła |
+|    3 | Marek głosuje "Tak"                            | "Tak" ma 2 głosy                          | "Tak" ma 2 głosy      |
+|    4 | Ola głosuje "Nie"                              | koniec głosowania, napis "Jemy to dziś!"  | napis jest widoczny   |
 
-| Krok | Działanie                                                                                                  | Oczekiwany wynik                                        | Rzeczywisty wynik                               |
-| :--: | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------- |
-|  1   | Otwarcie zakładki „Lodówka”                                                                                | Widać ekran „Moja lodówka”                              | Ekran „Moja lodówka” się wyświetlił ✅          |
-|  2   | Dodanie produktu: „Pomidory”, kategoria „Warzywa”, ilość 4, termin „Do 3 dni”, przycisk „Dodaj do lodówki” | „Pomidory” pojawiają się w sekcji „Zjedz mnie najpierw” | „Pomidory” są w sekcji „Zjedz mnie najpierw” ✅ |
-|  3   | Kliknięcie „−” przy „Mleko” (2 szt.)                                                                       | Ilość mleka zmniejsza się do 1 szt.                     | Mleko: 1 szt. ✅                                |
-|  4   | Kliknięcie kosza przy „Mleko”                                                                              | Mleko znika z lodówki                                   | Mleka nie ma na liście ✅                       |
-
-**Wynik scenariusza:** ✅ zaliczony
-
-### 2.3. UAT-2: wspólny wybór kolacji (historia S-02)
-
-**Cel:** sprawdzić, czy domownicy mogą od początku do końca wspólnie wybrać kolację: zaproponować danie, zagłosować i poznać wynik.  
-**Warunki początkowe:** brak propozycji na dzisiejszą kolację; w gospodarstwie są Ania, Marek i Ola.
-
-| Krok | Działanie                                                        | Oczekiwany wynik                                                    | Rzeczywisty wynik                      |
-| :--: | ---------------------------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------- |
-|  1   | Ania otwiera zakładkę „Posiłki” i wybiera „Kolacja”              | Widać napis „Nikt jeszcze nic nie zaproponował”                     | Napis jest widoczny ✅                 |
-|  2   | Ania wpisuje „makaron” i wybiera przepis „Makaron ze szpinakiem” | Pojawia się karta propozycji „Makaron ze szpinakiem”                | Karta propozycji się wyświetliła ✅    |
-|  3   | Marek (przełącznik „Jesteś:” u góry) głosuje „Tak”               | Przy „Tak” są 2 głosy (Ania i Marek)                                | „Tak” ma 2 głosy ✅                    |
-|  4   | Ola głosuje „Nie”                                                | Głosowanie się kończy (2 × „Tak”, 1 × „Nie”), napis „Jemy to dziś!” | Napis „Jemy to dziś!” jest widoczny ✅ |
-
-**Wynik scenariusza:** ✅ zaliczony
+Wynik: zaliczony
 
 ## 3. Wykryte błędy
 
-| ID   | Gdzie           | Oczekiwany wynik                                                      | Rzeczywisty wynik                                                                            | Priorytet |
-| ---- | --------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | --------- |
-| BŁ-1 | Zakładka „Home” | Tekst zgodny ze stanem aplikacji (lodówka z historii S-01 już działa) | „Ten ekran jest w przygotowaniu. Zostanie zrealizowany w historii S-01…” – tekst nieaktualny | niski     |
+| ID   | Gdzie         | Oczekiwany wynik                 | Rzeczywisty wynik                                                                                | Priorytet |
+| ---- | ------------- | -------------------------------- | ------------------------------------------------------------------------------------------------ | --------- |
+| BŁ-1 | zakładka Home | tekst zgodny ze stanem aplikacji | "Ten ekran jest w przygotowaniu. Zostanie zrealizowany w historii S-01...", a lodówka już działa | niski     |
 
-Błąd BŁ-1 zauważono podczas przygotowania testów UAT. Testy automatyczne (k6 i Playwright) nie wykryły innych błędów.
+Testy automatyczne nie wykryły innych błędów.
 
 ## 4. Podsumowanie
 
-- Testy wydajnościowe: kryteria spełnione w … z 3 przypadków testowych.
-- Testy UAT: 2 z 2 scenariuszy zaliczone – aplikacja pozwala wykonać oba zadania od początku do końca.
-- Wykryto 1 błąd o niskim priorytecie (BŁ-1).
+- Testy wydajnościowe: kryteria spełnione w ... z 3 przypadków.
+- Testy UAT: 2 z 2 scenariuszy zaliczone.
+- Wykryte błędy: 1 (niski priorytet).
